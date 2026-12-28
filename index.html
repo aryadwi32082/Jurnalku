@@ -26,6 +26,7 @@
     <style>
         /* ===== Tampilan khusus HP potrait (lebar di bawah 640px) ===== */
         #mobileNav { display: none; }
+        @media (min-width: 640px) { [data-att-toggle] { display: none !important; } }
 
         @media (max-width: 639px) {
             html { -webkit-text-size-adjust: 100%; }
@@ -131,6 +132,10 @@
             #sessionForm > div:last-child button, #rosterModal > div > div:last-child > div:last-child button, #settingsModal > div > div:last-child > div:last-child button { flex: 1; justify-content: center; min-height: 48px; font-size: 14px; }
             #btnMarkAllHadir { min-height: 40px; padding: 0 16px; font-size: 13px; }
             #btnAddClass, #btnTestSyncNow, #btnCopyScript, #btnConfirmOk, #btnConfirmCancel { min-height: 44px; }
+
+            /* Rincian presensi di agenda: tampilkan 3 siswa, sisanya disembunyikan */
+            #agendaDetailContainer .att-collapsed .att-item:nth-child(n+4) { display: none; }
+            #agendaDetailContainer [data-att-toggle] { min-height: 44px; }
 
             /* Pengolahan nilai rapot */
             #tabContentRapot > section { padding: 12px; min-width: 0; }
@@ -1444,9 +1449,9 @@
                         ${sessionEntries.length > 0 ? `
                             <div class="bg-slate-50/80 rounded-xl p-3 border border-slate-200/80 space-y-2">
                                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Rincian Presensi & Poin Siswa</p>
-                                <div class="divide-y divide-slate-200/60 max-h-40 overflow-y-auto pr-1">
+                                <div data-att-list class="att-collapsed divide-y divide-slate-200/60 max-h-40 overflow-y-auto pr-1">
                                     ${sessionEntries.map(ent => `
-                                        <div class="py-1.5 flex items-center justify-between gap-2 text-xs">
+                                        <div class="att-item py-1.5 flex items-center justify-between gap-2 text-xs">
                                             <div class="min-w-0">
                                                 <span class="font-semibold text-slate-800">${escapeHtml(ent.studentName)}</span>
                                                 ${ent.note ? `<span class="text-[11px] text-slate-500"> · ${escapeHtml(ent.note)}</span>` : ''}
@@ -1465,6 +1470,9 @@
                                         </div>
                                     `).join('')}
                                 </div>
+                                ${sessionEntries.length > 3 ? `
+                                    <button type="button" data-att-toggle data-total="${sessionEntries.length}" class="sm:hidden w-full rounded-xl border border-slate-200 bg-white text-xs font-semibold text-blue-700 hover:bg-blue-50 transition">Lihat semua (${sessionEntries.length} siswa)</button>
+                                ` : ''}
                             </div>
                         ` : ''}
 
@@ -1489,6 +1497,17 @@
 
             container.innerHTML = html;
             safeRefreshIcons();
+
+            container.querySelectorAll('[data-att-toggle]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const list = btn.parentElement.querySelector('[data-att-list]');
+                    if (!list) return;
+                    const collapsed = list.classList.toggle('att-collapsed');
+                    btn.textContent = collapsed
+                        ? `Lihat semua (${btn.getAttribute('data-total')} siswa)`
+                        : 'Sembunyikan';
+                });
+            });
 
             container.querySelectorAll('[data-edit-session]').forEach(btn => {
                 btn.addEventListener('click', () => {
